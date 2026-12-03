@@ -1,0 +1,65 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Datos originales de los estudiantes
+x_orig = np.array([1, 2, 3, 4, 5, 6])
+y_orig = np.array([52, 55, 61, 64, 68, 72])
+
+# Calcular la regresión lineal usando únicamente los datos originales
+X_orig = np.column_stack((np.ones(len(x_orig)), x_orig))
+Y_orig = y_orig.reshape(-1, 1)
+
+XT_orig = X_orig.T
+XTX_orig = XT_orig @ X_orig
+XTY_orig = XT_orig @ Y_orig
+inversa_orig = np.linalg.inv(XTX_orig)
+resultado_orig = inversa_orig @ XTY_orig
+
+b = resultado_orig[0, 0]
+m = resultado_orig[1, 0]
+
+# Generar 1000 datos adicionales con ruido para la visualización gráfica
+np.random.seed(42)
+x_nuevos = np.random.uniform(1, 10, 1000)
+# Se genera el ruido alrededor de la línea de regresión original
+y_nuevos = b + m * x_nuevos + np.random.normal(0, 3, 1000)
+
+# Combinar datos solo para la representación en el gráfico
+x_grafica = np.concatenate((x_orig, x_nuevos))
+y_grafica = np.concatenate((y_orig, y_nuevos))
+
+# Mostrar resultados basados estrictamente en los datos originales
+print(f"Cantidad de datos originales evaluados: {len(x_orig)}")
+print(f"Pendiente: {round(m, 5)}")
+print(f"Intercepto: {round(b, 5)}")
+print(f"\nEcuación de regresión lineal:")
+print(f"y = {b:.5f} + {m:.5f}x")
+
+# Realizar la predicción con la ecuación original
+horas = 7
+prediccion = b + m * horas
+
+print(f"\nPredicción para {horas} horas de estudio:")
+print(round(prediccion, 2))
+
+# Representación gráfica
+plt.figure(figsize=(10, 6))
+# Graficar los 1000 datos nuevos en el fondo
+plt.scatter(x_nuevos, y_nuevos, alpha=0.3, color="royalblue", label="1000 datos adicionales")
+# Graficar los datos originales resaltados
+plt.scatter(x_orig, y_orig, color="darkblue", s=80, edgecolors="black", zorder=4, label="Datos originales")
+
+# Graficar la línea de regresión (calculada solo con los originales)
+x_linea = np.linspace(1, 10, 100)
+plt.plot(x_linea, b + m * x_linea, color="red", linewidth=2.5, label="Línea de regresión original")
+
+# Graficar el punto de predicción
+plt.scatter(horas, prediccion, color="green", marker="*", s=200, zorder=5,
+            label=f"Predicción ({horas}h: {prediccion:.2f})")
+
+plt.xlabel("Horas de estudio")
+plt.ylabel("Calificaciones")
+plt.title("Regresión lineal con ecuación original (+1000 datos visuales)")
+plt.legend()
+plt.grid(True)
+plt.show()
